@@ -2,12 +2,12 @@
 <html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="Prince Mireku - Projects: AI/ML research projects and applications">
+    <meta name="description" content="Prince Mireku - Projects">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://pmireku.github.io/princemireku/projects.html">
     <meta property="og:locale" content="en_US">
     <meta name="og:title" content="Projects - Prince Mireku">
-    <meta name="og:description" content="AI/ML research projects and applications">
+    <meta name="og:description" content="Research and course projects by Prince Mireku">
     <meta name="og:type" content="website">
     <meta name="og:url" content="https://pmireku.github.io/princemireku/projects.html">
     <meta name="og:site_name" content="Prince Mireku">
@@ -32,130 +32,294 @@
     <title>Projects - Prince Mireku</title>
     
     <style>
-        .project-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        .proj-card {
+            display: flex; flex-direction: column; cursor: pointer; overflow: hidden;
+            border: 1px solid var(--border-color); border-radius: .5rem; background: var(--card-bg);
+            transition: transform .2s ease, box-shadow .2s ease;
         }
-        
-        .project-card:hover {
-            transform: translateY(-2px);
+        .proj-card:hover, .proj-card:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.18); outline: none; }
+        .proj-img { aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--border-color); }
+        .proj-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+        .proj-img-empty { display: flex; align-items: center; justify-content: center; background: var(--hover-bg); font-size: 1.25rem; font-weight: 300; opacity: .8; }
+        .read-more {
+            align-self: flex-start; font-size: .85rem; font-weight: 600; padding: .45rem 1rem;
+            border: 1px solid var(--link-color); color: var(--link-color); border-radius: .375rem; transition: background .2s ease, color .2s ease;
         }
-        
-        .resource-link {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            margin-right: 0.75rem;
-            margin-bottom: 0.5rem;
-            border-radius: 0.375rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            transition: all 0.2s ease;
+        .proj-card:hover .read-more { background: var(--link-color); color: #fff; }
+
+        dialog.proj-modal {
+            width: min(860px, 92vw);
+            max-height: 88vh;
+            padding: 0;
+            border: 1px solid var(--border-color);
+            border-radius: .5rem;
+            margin: auto;
+            inset: 0;
+            position: fixed;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-family: "Raleway", sans-serif;
         }
-        
-        [data-theme="dark"] .resource-link {
-            background-color: #333333;
-            color: #60a5fa;
-            border: 1px solid #444444;
+        dialog.proj-modal::backdrop { background: rgba(0,0,0,.6); }
+        .modal-body { padding: 2rem 2.25rem; font-size: 15px; line-height: 1.65; }
+        .modal-body h3 { font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 .5rem; }
+        .modal-body p { margin: .5rem 0; }
+        .modal-body ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+        .modal-body li { margin: .25rem 0; }
+        .modal-body figure { margin: 1rem 0; }
+        .modal-body figure img { width: 100%; border-radius: .375rem; border: 1px solid var(--border-color); }
+        .modal-body figcaption { font-size: 13px; opacity: .75; text-align: center; margin-top: .4rem; }
+        .modal-body table { border-collapse: collapse; font-size: 14px; margin: .5rem 0; }
+        .modal-body th, .modal-body td { border-bottom: 1px solid var(--border-color); padding: .35rem .9rem .35rem 0; text-align: left; }
+        .modal-close {
+            position: sticky; top: .75rem; float: right; margin: .75rem .75rem 0 0;
+            font-size: 1.5rem; line-height: 1; opacity: .7; background: none; border: none; color: inherit; cursor: pointer;
         }
-        
-        [data-theme="dark"] .resource-link:hover {
-            background-color: #444444;
-            color: #93c5fd;
-        }
-        
-        [data-theme="light"] .resource-link {
-            background-color: #e5e7eb;
-            color: #2563eb;
-            border: 1px solid #d1d5db;
-        }
-        
-        [data-theme="light"] .resource-link:hover {
-            background-color: #d1d5db;
-            color: #1d4ed8;
-        }
+        .modal-close:hover { opacity: 1; }
+        .quote { border-left: 3px solid var(--link-color); padding-left: .75rem; }
+        .modal-body math { font-size: 1.15rem; }
+        .grid-table { font-size: 13px; }
+        .grid-table td.ok, .grid-table td.bad { text-align: center; font-weight: 600; }
+        .grid-table td.ok { color: #16a34a; }
+        .grid-table td.bad { color: #dc2626; }
+        .modal-body table { display: block; overflow-x: auto; }
+        .note { font-size: 13px; opacity: .8; border-left: 3px solid #f59e0b; padding-left: .75rem; }
     </style>
 </head>
-<body class="container w-4/5 md:w-2/3 lg:w-1/2 mt-12">
+<body class="container w-4/5 md:w-2/3 lg:w-1/2 mt-12 mb-16">
 
-    <h1 class="text-center text-3xl font-bold underline my-12">Projects</h1>
+    <a href="index.html" class="text-sm text-blue-500">&larr; Home</a>
+    <h5 class="text-2xl font-light mt-6 mb-5">Projects</h5>
 
-    <!-- Projects Grid -->
-    <div class="space-y-12">
-        
-        <!-- Project 1: Afrimed Tutor -->
-        <div class="project-card grid grid-cols-1 md:grid-cols-2 gap-6 items-start p-6 rounded-lg border" style="border-color: var(--border-color); background-color: var(--card-bg);">
-            <!-- Image -->
-            <div class="flex items-center justify-center">
-                <div class="w-full h-64 md:h-80 bg-gray-300/20 rounded-lg flex items-center justify-center overflow-hidden">
-                    <img src="assets/images/afrimed-tutor.png" alt="AfriMed Tutor - RAG System for Medical Education" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'">
-                    <div class="text-center text-gray-400" style="display: none;">
-                        <p class="text-sm">AfriMed Tutor</p>
-                    </div>
-                </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- AfriMed Tutor -->
+        <div class="proj-card" data-modal="modal-afrimed" role="button" tabindex="0" aria-label="Read more about AfriMed Tutor">
+            <div class="proj-img">
+                <img src="assets/images/projects/afrimed_tutor.png" alt="AfriMed Tutor interface">
             </div>
-            
-            <!-- Details -->
-            <div class="flex flex-col justify-between">
-                <div>
-                    <h2 class="text-2xl font-bold mb-2">AfriMed Tutor</h2>
-                    <p class="text-sm font-semibold mb-3" style="color: var(--link-color);">RAG System</p>
-                    <p class="text-base leading-relaxed mb-4">
-                        An intelligent tutoring system leveraging Retrieval-Augmented Generation (RAG) technology to provide personalized medical education for African healthcare contexts. This system combines state-of-the-art NLP with medical domain expertise to deliver comprehensive learning experiences.
-                    </p>
-                </div>
-                
-                <!-- Resource Links -->
-                <div class="mt-6">
-                    <p class="text-xs font-semibold mb-3 uppercase opacity-70">Resources</p>
-                    <div class="flex flex-wrap">
-                        <a href="https://github.com/NLP-ICS/AfriMed_Tutor" target="_blank" rel="noopener noreferrer" class="resource-link">
-                            Code
-                        </a>
-                        <a href="https://github.com/NLP-ICS/AfriMed_Tutor" target="_blank" rel="noopener noreferrer" class="resource-link">
-                            Documentation
-                        </a>
-                    </div>
-                </div>
+            <div class="p-5 flex flex-col flex-1">
+                <h2 class="text-lg font-semibold mb-1">AfriMed Tutor</h2>
+                <p class="text-xs uppercase tracking-wide opacity-60 mb-3">Guideline-grounded medical education</p>
+                <p class="text-sm leading-relaxed mb-5 flex-1">
+                    A retrieval-augmented study assistant that answers clinical questions, quizzes students and critiques their reasoning,
+                    grounded in African clinical guidelines with explicit citations.
+                </p>
+                <span class="read-more">Read More</span>
             </div>
         </div>
 
-        <!-- Project 2: Backend Agentic System -->
-        <div class="project-card grid grid-cols-1 md:grid-cols-2 gap-6 items-start p-6 rounded-lg border" style="border-color: var(--border-color); background-color: var(--card-bg);">
-            <!-- Image -->
-            <div class="flex items-center justify-center">
-                <div class="w-full h-64 md:h-80 bg-gray-300/20 rounded-lg flex items-center justify-center overflow-hidden">
-                    <img src="assets/images/agentic-system.png" alt="Backend Agentic System - AI Agent Framework" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'">
-                    <div class="text-center text-gray-400" style="display: none;">
-                        <p class="text-sm">Backend Agentic System</p>
-                    </div>
-                </div>
+        <!-- CodeAgent -->
+        <div class="proj-card" data-modal="modal-codeagent" role="button" tabindex="0" aria-label="Read more about CodeAgent">
+            <div class="proj-img">
+                <img src="assets/images/projects/codeagent_passk.png" alt="Pass@k formula">
             </div>
-            
-            <!-- Details -->
-            <div class="flex flex-col justify-between">
-                <div>
-                    <h2 class="text-2xl font-bold mb-2">Backend Agentic System</h2>
-                    <p class="text-sm font-semibold mb-3" style="color: var(--link-color);">Agentic AI Framework</p>
-                    <p class="text-base leading-relaxed mb-4">
-                        A robust backend framework for building autonomous AI agents. This system provides a flexible architecture for developing intelligent agents capable of reasoning, planning, and executing complex tasks. Designed for scalability and extensibility.
-                    </p>
-                </div>
-                
-                <!-- Resource Links -->
-                <div class="mt-6">
-                    <p class="text-xs font-semibold mb-3 uppercase opacity-70">Resources</p>
-                    <div class="flex flex-wrap">
-                        <a href="https://github.com/NLP-ICS/agentic-builder-backend" target="_blank" rel="noopener noreferrer" class="resource-link">
-                            Code
-                        </a>
-                        <a href="https://github.com/NLP-ICS/agentic-builder-backend" target="_blank" rel="noopener noreferrer" class="resource-link">
-                            Documentation
-                        </a>
-                    </div>
-                </div>
+            <div class="p-5 flex flex-col flex-1">
+                <h2 class="text-lg font-semibold mb-1">CodeAgent</h2>
+                <p class="text-xs uppercase tracking-wide opacity-60 mb-3">Evaluating multi-agent LLM systems</p>
+                <p class="text-sm leading-relaxed mb-5 flex-1">
+                    Evaluating a multi-agent system that turns a natural-language prompt into a deployable backend API, by scoring
+                    each sub-agent with Pass@k rather than only the final output.
+                </p>
+                <span class="read-more">Read More</span>
             </div>
         </div>
 
     </div>
 
+    <!-- CodeAgent details -->
+    <dialog id="modal-codeagent" class="proj-modal" aria-labelledby="codeagent-title">
+        <button class="modal-close" aria-label="Close">&times;</button>
+        <div class="modal-body">
+            <h2 id="codeagent-title" class="text-xl font-semibold">CodeAgent</h2>
+            <p class="text-sm opacity-70">Stage-level evaluation of a multi-agent LLM system</p>
+
+            <h3>Overview</h3>
+            <p>
+                The Mesora API Platform uses a multi-agent LLM pipeline, orchestrated with Google's Agent Development Kit (ADK), to turn a single
+                natural-language prompt into a deployable backend API. Six sub-agents handle planning, scaffolding, data modelling, code generation,
+                review and running a dev server. This project is about how to evaluate such a system.
+            </p>
+
+            <h3>How agentic systems are evaluated today</h3>
+            <p>
+                Tasks like machine translation have accepted metrics such as BLEU and METEOR, because comparing a generated sequence to a
+                reference is a well-defined problem. Agentic systems have no equivalent. A recent survey (Baduwal &amp; Paudel, 2026) notes that
+                work on agentic AI focuses on taxonomy, architecture and applications, and that standardized benchmarks and evaluation remain
+                less developed. Akshathala et al. (2025) argue for moving from model-level metrics to system-level assessment, since
+                non-determinism enters through the LLM, memory, tools and environment.
+            </p>
+            <p>
+                In practice, ADK recommends defining success criteria first, building a "golden dataset" of expected agent trajectories and responses,
+                running agents against it in a consistent pipeline, and comparing results with defined scoring criteria. Benchmarks such as
+                MLAgentBench score agents with Pass@k, alongside token efficiency and wall-clock time.
+            </p>
+
+            <h3>Why this approach</h3>
+            <p>We followed ADK's structure and defined success before measuring it:</p>
+            <p class="quote"><i>Reliably producing usable outputs that match each sub-agent's expected behaviour with minimal failures.</i></p>
+            <p>
+                This targets each sub-agent rather than only the final API, for two reasons: a pipeline can only be correct if every stage is,
+                and stage-level scores show where it breaks without re-running everything.
+            </p>
+            <p>
+                For the metric, I adapted Pass@k from code generation (Chen et al., 2021). Its premise, that getting at least one correct
+                solution in <i>k</i> attempts is a more realistic measure of usefulness than first-try correctness, carries over directly:
+                a sub-agent only needs one usable output for the pipeline to continue.
+            </p>
+
+            <h3>How it was applied</h3>
+            <p><strong>Pass rate:</strong> the share of test prompts where a sub-agent's output meets the expected criteria.</p>
+            <p><strong>Pass@k:</strong> the probability that at least one of <i>k</i> attempts is correct, estimated without bias from <i>n</i> samples with <i>c</i> correct:</p>
+            <math display="block" class="my-3">
+                <mrow><mtext>Pass@</mtext><mi>k</mi><mo>=</mo><mn>1</mn><mo>&minus;</mo>
+                <mfrac>
+                    <mrow><mo>(</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>&minus;</mo><mi>c</mi></mrow><mi>k</mi></mfrac><mo>)</mo></mrow>
+                    <mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow>
+                </mfrac></mrow>
+            </math>
+            <ul>
+                <li><strong>Benchmark:</strong> three realistic, non-overlapping API prompts: <i>messaging core</i>, <i>e-commerce orders</i> and <i>project tasks</i>.</li>
+                <li><strong>Golden dataset:</strong> each sub-agent was run on each prompt; its output, role description and a rubric were given to GPT to draft the keywords a correct output should contain. The criteria were reviewed by hand before use.</li>
+                <li><strong>Runs:</strong> the pipeline was evaluated at <i>k</i> = 1 and <i>k</i> = 5.</li>
+            </ul>
+
+            <h3>Results</h3>
+            <table>
+                <tr><th>Sub-agent</th><th>Pass@1</th><th>Pass@5</th></tr>
+                <tr><td>Planner</td><td>3/3 (100%)</td><td>15/15 (100%)</td></tr>
+                <tr><td>Scaffolder</td><td>3/3 (100%)</td><td>15/15 (100%)</td></tr>
+                <tr><td>DataArchitect</td><td>0/3 (0%)</td><td>0/15 (0%)</td></tr>
+                <tr><td>Developer</td><td>0/3 (0%)</td><td>0/15 (0%)</td></tr>
+                <tr><td>Reviewer</td><td>3/3 (100%)</td><td>15/15 (100%)</td></tr>
+                <tr><td>DevServer</td><td>2/3 (66.7%)</td><td>14/15 (91%)</td></tr>
+            </table>
+            <p class="text-sm opacity-80 mt-4 mb-1">Single run (k = 1), by prompt:</p>
+            <table class="grid-table">
+                <tr><th></th><th>Planner</th><th>Scaffold</th><th>DataArch</th><th>Developer</th><th>Reviewer</th><th>DevServer</th></tr>
+                <tr><td>messaging core</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="bad">&#10007;</td><td class="bad">&#10007;</td><td class="ok">&#10003;</td><td class="bad">&#10007;</td></tr>
+                <tr><td>e-commerce orders</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="bad">&#10007;</td><td class="bad">&#10007;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td></tr>
+                <tr><td>project tasks</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="bad">&#10007;</td><td class="bad">&#10007;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td></tr>
+            </table>
+
+            <h3>What the results mean</h3>
+            <p>
+                No prompt passed end to end, yet planning, scaffolding and review passed on every prompt. An end-to-end score would have
+                reported the system as failing without saying where. Stage-level scoring narrowed the problem to two agents.
+            </p>
+            <p>
+                Those two agents, DataArchitect and Developer, failed on every prompt, which points to a systematic cause rather than a
+                prompt-specific one. On inspection, their outputs were structurally correct: the keyword checks were producing false negatives.
+                The failure was in the evaluation instrument, not the model. Likewise, DevServer's single failure was a mismatch in the expected
+                output format, not a broken server, which is why its Pass@5 (91%) is much higher than its Pass@1.
+            </p>
+
+            <h3>Limitations</h3>
+            <ul>
+                <li><strong>Circular ground truth:</strong> the expected outputs were generated by GPT, so an LLM partly defined what counts as correct. Human-written outputs and rubrics would remove this bias.</li>
+                <li><strong>Keyword matching:</strong> it misses correct outputs phrased differently. Execution-based HTTP tests against the generated API would check what actually matters.</li>
+                <li><strong>A proxy, not model capability:</strong> because each agent ran inside the full pipeline, Pass@k here measures sub-agent task completion, not the underlying LLM.</li>
+                <li><strong>Small benchmark:</strong> three prompts show a consistent pattern but cannot support broader claims. Later successful manual runs were not part of the formal evaluation.</li>
+            </ul>
+
+            <div class="flex space-x-3 text-sm text-blue-500 mt-6">
+                <a href="https://github.com/NLP-ICS/agentic-builder-backend" target="_blank" rel="noopener">[ Code ]</a>
+                <a href="https://drive.google.com/file/d/15mHQDtiWrAU8KbjXGM5Ce0FLkone8SCY/view?usp=sharing" target="_blank" rel="noopener">[ Report ]</a>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- AfriMed Tutor details -->
+    <dialog id="modal-afrimed" class="proj-modal" aria-labelledby="afrimed-title">
+        <button class="modal-close" aria-label="Close">&times;</button>
+        <div class="modal-body">
+            <h2 id="afrimed-title" class="text-xl font-semibold">AfriMed Tutor</h2>
+            <p class="text-sm text-red-500"><i>Course project, NLP Systems (ICS4554), Ashesi University</i></p>
+
+            <figure>
+                <img src="assets/images/projects/afrimed_tutor.png" alt="AfriMed Tutor interface in Ask mode">
+                <figcaption>The Ask mode interface</figcaption>
+            </figure>
+
+            <h3>Motivation</h3>
+            <p>
+                General-purpose LLMs answer clinical questions fluently but rarely show where an answer comes from. For medical students
+                training in African settings, the reference that matters is the local clinical guideline. AfriMed Tutor grounds every answer
+                in a corpus of African clinical guidelines and cites the passages it used, so students can check the source.
+            </p>
+
+            <h3>What it does</h3>
+            <ul>
+                <li><strong>Ask:</strong> answers a clinical question with citations to the retrieved guideline excerpts, and suggests related practice questions.</li>
+                <li><strong>Quiz:</strong> serves multiple-choice questions from AfriMed-QA with expert explanations.</li>
+                <li><strong>Explain (SAQ):</strong> compares a student's written reasoning against the guidelines and gives feedback.</li>
+            </ul>
+
+            <h3>How it works</h3>
+            <p>
+                Guideline PDFs are chunked and indexed for dense (FAISS) and sparse (BM25) retrieval. An orchestrator routes each request to the
+                right mode, passes the top-k retrieved chunks to the LLM, and returns a cited response. Asking for a "diagram" or "pathway"
+                triggers an optional branch that draws an interactive clinical diagram.
+            </p>
+            <figure>
+                <img src="assets/images/projects/afrimed_ask_architecture.png" alt="Ask mode architecture diagram">
+                <figcaption>Ask mode architecture</figcaption>
+            </figure>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <figure>
+                    <img src="assets/images/projects/afrimed_quiz_architecture.png" alt="Quiz mode architecture diagram">
+                    <figcaption>Quiz mode architecture</figcaption>
+                </figure>
+                <figure>
+                    <img src="assets/images/projects/afrimed_explain_architecture.png" alt="Explain mode architecture diagram">
+                    <figcaption>Explain mode architecture</figcaption>
+                </figure>
+            </div>
+
+            <h3>Evaluation</h3>
+            <p>
+                We compared three conditions on AfriMed-QA, broken down by specialty (surgery, paediatrics, internal medicine,
+                obstetrics and gynaecology, infectious disease), and measured latency and token cost for each.
+            </p>
+            <table>
+                <tr><th>Condition</th><th>MCQ accuracy</th></tr>
+                <tr><td>LLM only (baseline)</td><td>0.81</td></tr>
+                <tr><td>RAG, dense retrieval</td><td>0.70</td></tr>
+                <tr><td>RAG, sparse retrieval (BM25)</td><td>0.76</td></tr>
+            </table>
+            <p>
+                An LLM judge scored the generated explanations from 0 to 2: groundedness 0.17, citation accuracy 1.45, and consistency with
+                the gold rationale 1.83. Retrieval did not improve accuracy over the baseline, and groundedness stayed low even though citations
+                were mostly accurate: citing the right source is not the same as being faithful to it.
+            </p>
+
+            <p class="note mt-6">
+                Study aid only. AfriMed Tutor is a research and teaching prototype, not a tool for clinical decision-making.
+            </p>
+
+            <div class="flex space-x-3 text-sm text-blue-500 mt-6">
+                <a href="https://github.com/NLP-ICS/AfriMed_Tutor" target="_blank" rel="noopener">[ Code ]</a>
+                <a href="https://drive.google.com/file/d/1BBaBd793yjNDu6kodTDD4SW110d5Jrjy/view" target="_blank" rel="noopener">[ Demo video ]</a>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        const openModal = el => {
+            const dlg = document.getElementById(el.dataset.modal);
+            dlg.showModal();
+            dlg.scrollTop = 0;
+            document.body.style.overflow = 'hidden';
+        };
+        document.querySelectorAll('[data-modal]').forEach(el => {
+            el.addEventListener('click', e => { e.preventDefault(); openModal(el); });
+            el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(el); } });
+        });
+        document.querySelectorAll('dialog.proj-modal').forEach(dlg => {
+            dlg.querySelector('.modal-close').addEventListener('click', () => dlg.close());
+            dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+            dlg.addEventListener('close', () => { document.body.style.overflow = ''; });
+        });
+    </script>
 </body>
 </html>
