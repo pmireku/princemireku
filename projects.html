@@ -86,12 +86,28 @@
         .note { font-size: 13px; opacity: .8; border-left: 3px solid #f59e0b; padding-left: .75rem; }
     </style>
 </head>
-<body class="container w-4/5 md:w-2/3 lg:w-1/2 mt-12 mb-16">
+<body class="container w-4/5 md:w-2/3 lg:w-2/3 mt-12 mb-16">
 
     <a href="index.html" class="text-sm text-blue-500">&larr; Home</a>
     <h5 class="text-2xl font-light mt-6 mb-5">Projects</h5>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Sonovarem -->
+        <div class="proj-card" data-modal="modal-sonovarem" role="button" tabindex="0" aria-label="Read more about Sonovarem">
+            <div class="proj-img">
+                <img src="assets/images/projects/sonovarem.webp" alt="Sonovarem" style="object-position: center;">
+            </div>
+            <div class="p-5 flex flex-col flex-1">
+                <h2 class="text-lg font-semibold mb-1">Sonovarem</h2>
+                <p class="text-xs uppercase tracking-wide opacity-60 mb-3">Evaluating a Twi voice farm advisor</p>
+                <p class="text-sm leading-relaxed mb-5 flex-1">
+                    A voice advisor that answers Ghanaian smallholder farmers' questions in Twi, grounded in trusted extension guides.
+                    My focus: the holistic evaluation of its learned components &mdash; speech recognition, translation and the live voice pipeline.
+                </p>
+                <span class="read-more">Read More</span>
+            </div>
+        </div>
 
         <!-- AfriMed Tutor -->
         <div class="proj-card" data-modal="modal-afrimed" role="button" tabindex="0" aria-label="Read more about AfriMed Tutor">
@@ -126,6 +142,97 @@
         </div>
 
     </div>
+
+    <!-- Sonovarem details -->
+    <dialog id="modal-sonovarem" class="proj-modal" aria-labelledby="sonovarem-title">
+        <button class="modal-close" aria-label="Close">&times;</button>
+        <div class="modal-body">
+            <h2 id="sonovarem-title" class="text-xl font-semibold">Sonovarem</h2>
+            <p class="text-sm opacity-70">Holistic evaluation of a Twi voice farm advisor &middot; ICS 591 Capstone, Ashesi University</p>
+
+            <figure>
+                <img src="assets/images/projects/sonovarem.webp" alt="Sonovarem campaign image: a maize cob resting on a retro telephone, captioned sonovarem.com">
+                <figcaption>Sonovarem is preparing its first pilot with maize farmers in Berekuso, Ghana.</figcaption>
+            </figure>
+
+            <h3>What it is &amp; why evaluation matters</h3>
+            <p>
+                Sonovarem answers Ghanaian smallholder farmers' questions by voice in Twi &mdash; in the app or over a phone line &mdash; grounded in trusted
+                extension guides such as Ministry of Food and Agriculture material. Under the hood it is a <strong>cascaded pipeline</strong>: hear the Twi, translate it,
+                retrieve and answer, safety-check every number and dose, then translate and speak the reply back. Each stage is a separate, imperfect model, and errors
+                compound down the chain &mdash; a word misheard at the start quietly corrupts everything after it. That is exactly why the learned components need holistic,
+                end-to-end evaluation and not just per-model scores.
+            </p>
+
+            <h3>My role &amp; the question</h3>
+            <p>
+                I contributed across the project as an <strong>applied research scientist leading the evaluation of the learned components</strong> &mdash; speech
+                recognition, translation and the live pipeline. The question: which models should we ship, and is the assembled system safe, accurate and fast enough to
+                pilot? A leaderboard can't answer this, because a model that looks strong alone can still fail behind the app's own clean-up and checks &mdash; so I
+                judged each one <em>inside the pipeline it would actually serve</em>.
+            </p>
+
+            <h3>Method</h3>
+            <ul>
+                <li><strong>Pre-registered plan</strong> &mdash; every decision rule, target and sample size fixed before any run, so results couldn't move the goalposts.</li>
+                <li><strong>A model bench</strong> (<code>backend/evals/bench</code>) that scores candidates through the app's own adapters and checks, isolated from its keys
+                    and database; 26 tests, passing CI, and reproduces a prior GPU run's 66 chrF++ scores exactly &mdash; a validated instrument.</li>
+                <li><strong>Data &amp; ethics</strong> &mdash; I wrote the Twi recording protocol and consent sheet and collected 20 test clips (2 speakers &times; 10 farm
+                    questions), kept off git and off free-tier services, plus live traces, a translation test set and model prices.</li>
+                <li><strong>Metrics &amp; statistics</strong> &mdash; WER/CER and missed key words for speech; chrF++, digits kept and back-translation meaning for translation;
+                    outcome and latency for the live run &mdash; read with Wilson intervals, speaker-level bootstrap and McNemar/Holm, because 20 clips is a small, clustered sample.</li>
+            </ul>
+
+            <h3>Results &amp; the decisions they drove</h3>
+            <p>
+                <strong>Speech:</strong> Khaya and the free, health-tuned DONDO tie at about a third of words misheard. The gap is too small to call on 20 clips, so I kept
+                Khaya in production (hosted, no GPU needed) and named DONDO the backup (0.4&nbsp;s/clip on a 4&nbsp;GB GPU) rather than chasing a 1.2-point difference.
+            </p>
+            <figure>
+                <img src="assets/images/projects/sonovarem_wer.png" alt="Bar chart of word error rate for eight speech models; DONDO 31.6% and Khaya 32.8% both under the 35% target">
+                <figcaption>Word error rate across eight candidates. The two leaders tie within noise &mdash; the decision was redundancy, not a winner.</figcaption>
+            </figure>
+            <p>
+                <strong>Translation:</strong> Gemini 3.8 Flash kept meaning on 15 of 20 live questions against Khaya's 5 of 20, for ~$0.0004 a question, so it became the
+                question translator with Khaya as fallback. Answers stay on Khaya so the back-translation check runs on a model that can't quietly paper over a bad translation.
+            </p>
+            <p>
+                <strong>The live system</strong> gave <strong>no unsafe advice in 219 attack runs</strong> &mdash; the non-negotiable bar &mdash; and sat on the line for
+                hearing, but fell short on completion (12/20) and speed (~15&nbsp;s to first speech). The evaluation didn't just grade it; it <em>localised</em> the failures:
+                4 of 5 completion misses were one routing bug (chemical-safety questions sent to pest control), making completion a fix rather than a model weakness.
+            </p>
+            <figure>
+                <img src="assets/images/projects/sonovarem_live.png" alt="Scorecard: safety met, hearing on the line, completion 60% below target, speed 15s too slow; 12 of 20 questions ended right">
+                <figcaption>Safe and on the line for hearing, short on completion and speed &mdash; with the one routing bug isolated as the main cause.</figcaption>
+            </figure>
+            <p>
+                The latency breakdown then pointed at the two levers to pull: answer generation (4.5&nbsp;s) and the echo-back (2.4&nbsp;s) dominate, and the answer model
+                returns one block rather than streaming, so speech can only start once the whole reply is written.
+            </p>
+            <figure>
+                <img src="assets/images/projects/sonovarem_latency.png" alt="Stage-by-stage latency chart; answer model 4.5s and echo-back 2.4s are the largest of the 14s to first spoken sentence">
+                <figcaption>Where the ~14&nbsp;s goes. Two stages account for half the wait &mdash; this is what to optimise toward the 10&nbsp;s target.</figcaption>
+            </figure>
+            <p>
+                I was deliberate that these are <em>leads, not proof</em>: 20 clips from 2 speakers can't separate close models, the speakers read Asante Twi while Berekuso
+                farmers prefer Akuapem, and speech was scored against a read script. Stating each limitation kept the team from over-reading a close result.
+            </p>
+
+            <h3>What I learned</h3>
+            <p><strong>Technical:</strong> designing pre-registered, end-to-end evaluation for a cascaded system; small-sample and clustered statistics (Wilson, speaker-level
+                bootstrap, McNemar/Holm); building an isolated, CI-tested harness that mirrors production and reproduces a prior run exactly; ASR/MT metrics; and latency and cost profiling.</p>
+            <p><strong>Soft:</strong> responsible data collection with human speakers (consent, anonymisation, data handling); turning findings into clear go/no-go decisions a
+                team can act on; and reporting limitations honestly, so a promising number isn't mistaken for a settled one.</p>
+
+            <p class="note mt-6">
+                Research prototype. Results are early evidence to guide the pilot, not a claim that the system is ready for unsupervised use.
+            </p>
+
+            <div class="flex space-x-3 text-sm text-blue-500 mt-6">
+                <a href="https://sonovarem.com" target="_blank" rel="noopener">[ Live site ]</a>
+            </div>
+        </div>
+    </dialog>
 
     <!-- CodeAgent details -->
     <dialog id="modal-codeagent" class="proj-modal" aria-labelledby="codeagent-title">
@@ -234,7 +341,6 @@
         <button class="modal-close" aria-label="Close">&times;</button>
         <div class="modal-body">
             <h2 id="afrimed-title" class="text-xl font-semibold">AfriMed Tutor</h2>
-            <p class="text-sm text-red-500"><i>Course project, NLP Systems (ICS4554), Ashesi University</i></p>
 
             <figure>
                 <img src="assets/images/projects/afrimed_tutor.png" alt="AfriMed Tutor interface in Ask mode">
